@@ -364,6 +364,14 @@ cal.addEventListener("click", e => {
 cal.addEventListener("keydown", e => {
   const i = e.target; if (!i.classList || !i.classList.contains("t")) return;
   if (e.isComposing || e.keyCode === 229) return;   // 한글 조합 중 Enter는 이동하지 않음
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !mq.matches && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    const right = e.key === "ArrowRight";     // 글자 끝(→)/처음(←)에서만 옆 칸으로 이동 → 글자 안에서는 평소처럼 커서 이동
+    if (i.selectionStart !== i.selectionEnd || i.selectionStart !== (right ? i.value.length : 0)) return;
+    const k = i.dataset.k, row = k.slice(k.lastIndexOf("_")), cs = i.dataset.c === "w" ? 7 : +i.dataset.c, tc = cs + (right ? 1 : -1);
+    const n = i.closest(".week").querySelector(`input.t[data-c="${tc === 7 ? "w" : tc}"][data-k$="${row}"]`);
+    if (n) { e.preventDefault(); n.focus(); const p = right ? 0 : n.value.length; n.setSelectionRange(p, p); }
+    return;
+  }
   const go = (e.key === "Enter" || e.key === "ArrowDown") ? 1 : e.key === "ArrowUp" ? -1 : 0;
   if (!go) return;
   e.preventDefault();
